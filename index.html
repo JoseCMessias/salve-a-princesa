@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Salve a Princesa — Pixel Art Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cabinet">
+    <header class="cabinet-header">
+      <div class="brand">
+        <span class="sword-badge" aria-hidden="true">⚔</span>
+        <span>SALVE A PRINCESA</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-mute" class="pixel-btn small" title="Alternar Som (M)" aria-label="Alternar Som">
+          🔊 SOM
+        </button>
+        <button id="btn-pause" class="pixel-btn small hidden" title="Pausar (P / ESC)" aria-label="Pausar">
+          ⏸ PAUSA
+        </button>
+      </div>
+    </header>
+
+    <main class="screen-frame">
+      <canvas id="game-canvas" width="640" height="360"></canvas>
+      <div class="crt-scanlines" aria-hidden="true"></div>
+
+      <!-- TELA INICIAL: ESCOLHER NOME DA PRINCESA -->
+      <section id="screen-start" class="overlay active">
+        <div class="panel start-panel">
+          <div class="title-crest">👑</div>
+          <h1 class="game-title">SALVE A PRINCESA</h1>
+          <p class="subtitle">Uma jornada em 3 fases de aço e coragem</p>
+
+          <form id="start-form" class="start-form" novalidate>
+            <label for="princess-name" class="field-label">
+              QUAL É O NOME DA PRINCESA?
+            </label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="princess-name"
+                maxlength="16"
+                placeholder="Ex: Aurora"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="quick-names" aria-label="Sugestões de nomes">
+              <button type="button" class="chip" data-name="Aurora">Aurora</button>
+              <button type="button" class="chip" data-name="Luna">Luna</button>
+              <button type="button" class="chip" data-name="Helena">Helena</button>
+              <button type="button" class="chip" data-name="Clarice">Clarice</button>
+              <button type="button" class="chip" data-name="Valéria">Valéria</button>
+            </div>
+
+            <div class="palette-picker">
+              <span class="palette-label">VESTIDO REAL:</span>
+              <div class="palette-options" role="radiogroup" aria-label="Cor do vestido da princesa">
+                <button type="button" class="swatch active" data-palette="rose" style="--swatch:#f45d96" title="Rosa Real"></button>
+                <button type="button" class="swatch" data-palette="azure" style="--swatch:#4da6ff" title="Azul Celeste"></button>
+                <button type="button" class="swatch" data-palette="gold" style="--swatch:#f7c531" title="Ouro Solar"></button>
+                <button type="button" class="swatch" data-palette="emerald" style="--swatch:#3cd070" title="Esmeralda"></button>
+              </div>
+            </div>
+
+            <p id="name-error" class="error-msg" role="alert"></p>
+
+            <button type="submit" class="pixel-btn primary big">
+              ⚔ INICIAR AVENTURA
+            </button>
+          </form>
+
+          <div class="controls-legend">
+            <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Mover</div>
+            <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Espaço</kbd> Pular (Pulo Duplo)</div>
+            <div><kbd>J</kbd> / <kbd>Z</kbd> / <kbd>Clique</kbd> Espada (Combo)</div>
+            <div><kbd>K</kbd> / <kbd>X</kbd> / <kbd>Botão Dir.</kbd> Escudo / Aparar</div>
+            <div><kbd>L</kbd> / <kbd>C</kbd> / <kbd>Shift</kbd> Esquiva (Dash)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIÁLOGO / CUTSCENE -->
+      <section id="dialogue-box" class="dialogue-overlay hidden" aria-live="polite">
+        <div class="dialogue-panel">
+          <canvas id="portrait-canvas" width="64" height="64"></canvas>
+          <div class="dialogue-content">
+            <div id="dialogue-speaker" class="speaker-name">Cavaleiro</div>
+            <p id="dialogue-text" class="dialogue-text"></p>
+            <div class="dialogue-hint">Pressione Espaço, Enter ou clique para continuar ▶</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA DE PAUSA -->
+      <section id="screen-pause" class="overlay hidden">
+        <div class="panel compact-panel">
+          <h2>JOGO PAUSADO</h2>
+          <p class="pause-goal">Missão: Resgatar a Princesa <span class="js-princess-name"></span></p>
+          <div class="btn-stack">
+            <button id="btn-resume" class="pixel-btn primary">▶ CONTINUAR</button>
+            <button id="btn-restart-stage" class="pixel-btn">↺ REINICIAR FASE</button>
+            <button id="btn-back-menu" class="pixel-btn danger">🏠 TELA INICIAL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section id="screen-gameover" class="overlay hidden">
+        <div class="panel compact-panel">
+          <div class="title-crest">💀</div>
+          <h2 class="danger-title">VOCÊ CAIU EM BATALHA</h2>
+          <p id="gameover-msg" class="subtitle">
+            A Princesa <span class="js-princess-name"></span> ainda aguarda seu resgate!
+          </p>
+          <div class="btn-stack">
+            <button id="btn-retry-stage" class="pixel-btn primary">⚔ TENTAR FASE NOVAMENTE</button>
+            <button id="btn-gameover-menu" class="pixel-btn">🏠 VOLTAR AO INÍCIO</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VITÓRIA -->
+      <section id="screen-victory" class="overlay hidden">
+        <div class="panel victory-panel">
+          <div class="title-crest">👑⚔💖</div>
+          <h2 class="victory-title">PRINCESA RESGATADA!</h2>
+          <p class="victory-msg">
+            Você derrotou Lorde Malakor e salvou a Princesa <strong class="js-princess-name"></strong>!
+            O reino celebra sua bravura!
+          </p>
+          <div id="victory-stats" class="stats-grid"></div>
+          <div class="btn-row">
+            <button id="btn-play-again" class="pixel-btn primary">🔄 JOGAR NOVAMENTE</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- CONTROLES TOUCH OPCIONAIS PARA MOBILE/TABLET -->
+    <footer class="touch-controls" aria-label="Controles na tela">
+      <div class="touch-dpad">
+        <button class="touch-btn" data-key="left">◀</button>
+        <button class="touch-btn" data-key="right">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button class="touch-btn action" data-key="dash">💨</button>
+        <button class="touch-btn action" data-key="shield">🛡</button>
+        <button class="touch-btn action sword" data-key="attack">⚔</button>
+        <button class="touch-btn action jump" data-key="jump">▲</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/sprites.js?v=5"></script>
+  <script src="js/levels.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
+</body>
+</html>
